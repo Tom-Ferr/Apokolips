@@ -1,6 +1,6 @@
-#include <ft_famine.h>
+#include <ft_pestilence.h>
 
-static bool find_entry(t_famine *p)
+static bool find_entry(t_pestilence *p)
 {
     Elf32_Ehdr *eh = (Elf32_Ehdr *)p->binary->buffer;
     p->entry = eh->e_entry;
@@ -26,7 +26,7 @@ static bool find_entry(t_famine *p)
     return true;
 }
 
-static bool find_text(t_famine *p)
+static bool find_text(t_pestilence *p)
 {
     Elf32_Ehdr *eh = (Elf32_Ehdr *)p->binary->buffer;
     Elf32_Shdr *sh = (Elf32_Shdr *)(p->binary->buffer + eh->e_shoff);
@@ -55,13 +55,13 @@ static bool find_text(t_famine *p)
     return true;
 }
 
-static void save_entry(t_famine *p)
+static void save_entry(t_pestilence *p)
 {
     p->original_entry = malloc(ENTRY_N);
     ft_memcpy(p->original_entry, p->binary->buffer + p->entry_off, ENTRY_N);
 }
 
-static bool find_ptnote(t_famine *p)
+static bool find_ptnote(t_pestilence *p)
 {
     Elf32_Ehdr *eh = (Elf32_Ehdr *)p->binary->buffer;
     Elf32_Phdr *ph = (Elf32_Phdr *)(p->binary->buffer + eh->e_phoff);
@@ -80,7 +80,7 @@ static bool find_ptnote(t_famine *p)
     return true;
 }
 
-static void compute_payload_va(t_famine *p)
+static void compute_payload_va(t_pestilence *p)
 {
     Elf32_Ehdr *eh = (Elf32_Ehdr *)p->binary->buffer;
     Elf32_Phdr *ph = (Elf32_Phdr *)(p->binary->buffer + eh->e_phoff);
@@ -97,7 +97,7 @@ static void compute_payload_va(t_famine *p)
     p->payload_va = (max_vend + PAGE - 1) & ~(uint64_t)(PAGE - 1);
 }
 
-bool elf32_parser(t_famine *p)
+bool elf32_parser(t_pestilence *p)
 {
     if (!find_entry(p))
         return false;

@@ -1,4 +1,4 @@
-#include <ft_famine.h>
+#include <ft_pestilence.h>
 
 void	*ft_memcpy(void *dest, const void *src, size_t n)
 {
@@ -151,7 +151,7 @@ bool check_script_format(t_binary *binary)
     return false;
 }
 
-int free_packer(t_famine *p, int ret)
+int free_packer(t_pestilence *p, int ret)
 {
     if(p->payload)
         free(p->payload);
@@ -177,4 +177,17 @@ char *build_path(char *path, char *filename)
     char *full_path = NULL;
     asprintf(&full_path, "%s/%s", path, filename);
     return full_path;
+}
+
+char *str_decrypt(const char *str)
+{
+    int     key     = 3;
+    size_t  len     = strlen(str);
+    char    *res    = ft_calloc(1, len + 1);
+
+    if(!res)
+        return NULL;
+    for(int i = 0; str[i]; i++)
+        res[i] = str[i] ^ key;
+    return res;
 }

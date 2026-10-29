@@ -21,5 +21,5 @@ _start:
 
 section .rodata
 msg:
-    db "Famine version 1.0 (c)oded by <tde-cama>-<knerini>", 0x0a
+    db "Pestilence version 1.0 (c)oded by <tde-cama>-<knerini>", 0x0a
 msg_len equ $ - msg

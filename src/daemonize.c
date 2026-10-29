@@ -1,4 +1,4 @@
-#include <ft_famine.h>
+#include <ft_pestilence.h>
 
 void daemonize(void) {
     pid_t pid;

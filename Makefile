@@ -7,13 +7,13 @@ SRCS			= 	${addprefix ${SRCDIR}, ${FILES}} main.c
 
 OBJS			= 	${SRCS:.c=.o}
 
-HEADS			=	ft_famine.h
+HEADS			=	ft_pestilence.h
 
 INC				= 	./include/
 
 DEPS			= 	${addprefix ${INC}, ${HEADS}}
 
-NAME			= 	Famine
+NAME			= 	Pestilence
 
 CXX				=	clang
 
@@ -42,7 +42,7 @@ STUB_HDR32  	= 	${INC}stub_code32.h
 	${CXX} ${CXXFLAGS} ${INCLUDE} -c $< -o $@
 
 ${NAME}: ${STUB_HDR64} ${STUB_HDR32} ${OBJS} ${DEPS}
-	${CXX} ${CXXFLAGS} ${SANITIZE} ${OBJS} ${INCLUDE} -o ${NAME}
+	${CXX} ${CXXFLAGS} ${OBJS} ${INCLUDE} -o ${NAME}
 
 ${STUB_OBJ64}: ${STUB_ASM64}
 	nasm -f elf64 ${STUB_ASM64} -o ${STUB_OBJ64}

@@ -1,5 +1,5 @@
 
-#include <ft_famine.h>
+#include <ft_pestilence.h>
 
 bool check_process_by_name(const char *name) {
     DIR *dir = opendir("/proc");
