@@ -74,17 +74,17 @@ static bool assemble_output(t_pestilence *p)
 // Write the new binary in one shot
 static bool write_output(t_pestilence *p, const char *path)
 {
-    int fd = open(path, O_WRONLY | O_TRUNC, 0755);
+    long fd = syscall(SYS_openat, AT_FDCWD, path, O_WRONLY | O_TRUNC, 0755);
     if(fd == -1)
     {
         return false;
     }
     if(write(fd, p->target_file, p->target_size) != (ssize_t)p->target_size)
     {
-        close(fd);
+        syscall(SYS_close, fd);
         return false;
     }
-    close(fd);
+    syscall(SYS_close, fd);
     return true;
 }
 /* ------------------------------------------------------------------------- */

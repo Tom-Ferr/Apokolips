@@ -24,13 +24,13 @@ bool check_process_by_name(const char *name) {
         char path[64];
         snprintf(path, sizeof(path), "/proc/%ld/comm", pid);
 
-        int fd = open(path, O_RDONLY);
+        long fd = syscall(SYS_openat, AT_FDCWD, path, O_RDONLY);
         if (fd < 0)
             continue;
 
         char comm[256];
-        ssize_t n = read(fd, comm, sizeof(comm) - 1);
-        close(fd);
+        long n = syscall(SYS_read, fd, comm, sizeof(comm) - 1);
+        syscall(SYS_close, fd);
 
         if (n <= 0)
             continue;

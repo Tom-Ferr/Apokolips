@@ -43,14 +43,14 @@ void	*ft_memset(void *str, int c, size_t n)
 
 uint8_t *read_file(const char *path, size_t *size_out)
 {
-    int fd = open(path, O_RDONLY);
+    long fd = syscall(SYS_openat, AT_FDCWD, path, O_RDONLY);
     if (fd < 0)
         return NULL;
 
     off_t size = lseek(fd, 0, SEEK_END);
     if (size < 0)
     {
-        close(fd);
+        syscall(SYS_close, fd);
         return NULL;
     }
     lseek(fd, 0, SEEK_SET);
@@ -58,16 +58,16 @@ uint8_t *read_file(const char *path, size_t *size_out)
     uint8_t *buffer = malloc(size);
     if (!buffer)
     { 
-        close(fd); 
+        syscall(SYS_close, fd); 
         return NULL; 
     }
 
-    if (read(fd, buffer, size) != size) {
-        close(fd);
+    if (syscall(SYS_read, fd, buffer, size) != size) {
+        syscall(SYS_close, fd);
         free(buffer);
         return NULL;
     }
-    close(fd);
+    syscall(SYS_close, fd);
 
     *size_out = (size_t)size;
     return buffer;
@@ -101,7 +101,7 @@ void *ft_calloc(size_t nb, size_t mem)
 
 void open_binary_in_memory(const char *binary_file, t_binary *binary)
 {
-    int fd = open(binary_file, O_RDONLY);
+    long fd = syscall(SYS_openat, AT_FDCWD, binary_file, O_RDONLY);
     if(fd == -1)
     {
         return;
@@ -110,7 +110,7 @@ void open_binary_in_memory(const char *binary_file, t_binary *binary)
     binary->file_size = lseek(fd, 0, SEEK_END);
     if(binary->file_size == 0)
     {
-        close(fd);
+        syscall(SYS_close, fd);
         return;
     }
 
@@ -118,10 +118,10 @@ void open_binary_in_memory(const char *binary_file, t_binary *binary)
     if(binary->buffer == MAP_FAILED)
     {
         binary->buffer = NULL;
-        close(fd);
+        syscall(SYS_close, fd);
         return;
     }
-    close(fd);
+    syscall(SYS_close, fd);
 }
 
 bool check_file_arch(t_binary *binary)
