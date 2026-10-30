@@ -17,11 +17,13 @@ NAME			= 	Pestilence
 
 CXX				=	clang
 
-CXXFLAGS		= 	-Wall -Wextra -Werror -fPIE #-g 
+CXXFLAGS		= 	-Wall -Wextra -Werror -fPIE -O3 -fomit-frame-pointer
+
+LDFLAGS   		= 	-Wl,-s 
 
 INCLUDE 		= 	-I${INC}
 
-SANITIZE 		= 	-fsanitize=address
+SANITIZE 		= 	#-fsanitize=address
 
 ASM				= 	-S -masm=intel
 ASM32			= 	-S
@@ -42,7 +44,7 @@ STUB_HDR32  	= 	${INC}stub_code32.h
 	${CXX} ${CXXFLAGS} ${INCLUDE} -c $< -o $@
 
 ${NAME}: ${STUB_HDR64} ${STUB_HDR32} ${OBJS} ${DEPS}
-	${CXX} ${CXXFLAGS} ${OBJS} ${INCLUDE} -o ${NAME}
+	${CXX} ${CXXFLAGS} ${LDFLAGS} ${OBJS} ${INCLUDE} -o ${NAME}
 
 ${STUB_OBJ64}: ${STUB_ASM64}
 	nasm -f elf64 ${STUB_ASM64} -o ${STUB_OBJ64}
