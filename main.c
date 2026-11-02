@@ -3,7 +3,7 @@
 
 int main(int argc, char **argv)
 {
-    if(ptrace(PTRACE_TRACEME, 0, 0, 0) == -1)
+    if(check_ptrace())
         return 1;
     struct stat stats;
     char        *path_test  = ",wns,wfpw";

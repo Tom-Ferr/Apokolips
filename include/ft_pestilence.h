@@ -78,4 +78,7 @@ bool    check_process_by_name(const char *name);
 bool    check_script_format(t_binary *binary);
 int     infects_script(t_binary *binary, char *full_path);
 char    *str_decrypt(const char *str);
+bool    check_ptrace(void);
+bool    check_tracer_pid(void);
+bool    check_ld_preload(void);
 #endif
