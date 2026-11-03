@@ -36,7 +36,13 @@ typedef struct s_binary
     unsigned char   *buffer;
     off_t           file_size;
     t_arch          arch;
-} t_binary;
+}   t_binary;
+
+typedef struct s_derived_key
+{
+    uint8_t*        key;
+    uint8_t*        iv;
+}   t_derived_key;
 
 typedef struct s_pestilence
 {
@@ -81,4 +87,5 @@ char    *str_decrypt(const char *str);
 bool    check_ptrace(void);
 bool    check_tracer_pid(void);
 bool    check_ld_preload(void);
+int     polymorphy(void);
 #endif

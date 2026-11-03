@@ -9,7 +9,7 @@ static bool handle_file_format(t_binary *binary)
     return false;
 }
 
-static bool already_infected(t_binary *binary, const char *famine)
+static bool already_infected(t_binary *binary, const char *signature)
 {
     if (binary->arch == ARCH64)
     {
