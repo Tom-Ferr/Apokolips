@@ -86,7 +86,7 @@ asm64: ${STUB_HDR64}
 asm32: ${STUB_HDR32}
 asm:   ${STUB_HDR64} ${STUB_HDR32}
 
-test:
+test: ${NAME}
 	@mkdir -p /tmp/test
 	@mkdir -p /tmp/test2
 	@cp /usr/bin/ls /tmp/test
@@ -101,7 +101,7 @@ clean:
 	      ${STUB_OBJ32} ${STUB_ELF32} ${STUB_BIN32}
 
 fclean: clean
-	rm -f ${NAME} woody ${STUB_HDR64} ${STUB_HDR32}
+	rm -f ${NAME} woody ${STUB_HDR64} ${STUB_HDR32} sample32 sample32.c
 
 re: fclean all
 
