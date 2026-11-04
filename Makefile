@@ -1,5 +1,7 @@
 FILES			=	stub.c utils.c elf64_parser.c elf32_parser.c \
 					infect.c file_handler.c daemonize.c check_processes.c \
+					add_padding.c buffer_operations.c anti_debug.c compression.c\
+					encrypt.c genkey.c hmac.c pbdkf2.c sha256.c
 					
 SRCDIR			= 	src/
 
@@ -17,13 +19,13 @@ NAME			= 	Pestilence
 
 CXX				=	clang
 
-CXXFLAGS		= 	-Wall -Wextra -Werror -fPIE -O3 -fomit-frame-pointer
+CXXFLAGS		= 	-Wall -Wextra -Werror -fPIE #-O3 -fomit-frame-pointer
 
-LDFLAGS   		= 	-Wl,-s 
+LDFLAGS   		= 	#-Wl,-s 
 
 INCLUDE 		= 	-I${INC}
 
-SANITIZE 		= 	#-fsanitize=address
+SANITIZE 		= 	-fsanitize=address
 
 ASM				= 	-S -masm=intel
 ASM32			= 	-S
@@ -40,11 +42,29 @@ STUB_ELF32  	= 	${SRCDIR}stub32.elf
 STUB_BIN32  	= 	${SRCDIR}stub32.bin
 STUB_HDR32  	= 	${INC}stub_code32.h
 
-%.o: %.c
-	${CXX} ${CXXFLAGS} ${INCLUDE} -c $< -o $@
+STUB_ASMPOLY  	= 	${SRCDIR}stubPOLY.asm
+STUB_OBJPOLY  	= 	${SRCDIR}stubPOLY.o
+STUB_ELFPOLY  	= 	${SRCDIR}stubPOLY.elf
+STUB_BINPOLY  	= 	${SRCDIR}stubPOLY.bin
+STUB_HDRPOLY  	= 	${INC}stub_codePOLY.h
 
-${NAME}: ${STUB_HDR64} ${STUB_HDR32} ${OBJS} ${DEPS}
-	${CXX} ${CXXFLAGS} ${LDFLAGS} ${OBJS} ${INCLUDE} -o ${NAME}
+DECRYPT_SRC		= 	${SRCDIR}decrypt.c
+DECRYPT64_S   	= 	${SRCDIR}decrypt64.s
+DECRYPT64_O   	= 	${SRCDIR}decrypt64.o
+
+%.o: %.c
+	${CXX} ${CXXFLAGS} ${SANITIZE} ${INCLUDE} -c $< -o $@
+
+${NAME}: ${STUB_HDR64} ${STUB_HDR32} ${STUB_HDRPOLY} ${OBJS} ${DEPS} ${DECRYPT64_O}
+	${CXX} ${CXXFLAGS} ${SANITIZE} ${LDFLAGS} ${OBJS} ${DECRYPT64_O} ${INCLUDE} -o ${NAME}
+
+${DECRYPT64_S}: ${DECRYPT_SRC}
+	${CXX} ${ASM} -O2 -fPIC -fno-builtin -fno-stack-protector \
+	       -fno-asynchronous-unwind-tables -fno-ident -mno-red-zone \
+	      ${DECRYPT_SRC} -o ${DECRYPT64_S}
+
+${DECRYPT64_O}: ${DECRYPT64_S}
+	${CXX} -c ${DECRYPT64_S} -o ${DECRYPT64_O}
 
 ${STUB_OBJ64}: ${STUB_ASM64}
 	nasm -f elf64 ${STUB_ASM64} -o ${STUB_OBJ64}
@@ -80,7 +100,24 @@ ${STUB_HDR32}: ${STUB_BIN32}
 	@echo "unsigned int stub_code_len32 = sizeof(stub_code32);" >> ${STUB_HDR32}
 	@echo "Stub32 assembled and embedded."
 
-${SRCDIR}infect.o: ${STUB_HDR64} ${STUB_HDR32}
+${STUB_OBJPOLY}: ${STUB_ASMPOLY}
+	nasm -f elf64 ${STUB_ASMPOLY} -o ${STUB_OBJPOLY}
+
+${STUB_ELFPOLY}: ${STUB_OBJPOLY} ${DECRYPT64_O}
+	ld -o ${STUB_ELFPOLY} ${STUB_OBJPOLY} ${DECRYPT64_O} \
+	   -static -nostdlib -e _start
+
+${STUB_BINPOLY}: ${STUB_ELFPOLY}
+	objcopy -O binary ${STUB_ELFPOLY} ${STUB_BINPOLY}
+
+${STUB_HDRPOLY}: ${STUB_BINPOLY}
+	@echo "unsigned char stub_codePOLY[] = {" > ${STUB_HDRPOLY}
+	@xxd -i < ${STUB_BINPOLY} >> ${STUB_HDRPOLY}
+	@echo "};" >> ${STUB_HDRPOLY}
+	@echo "unsigned int stub_code_lenPOLY = sizeof(stub_codePOLY);" >> ${STUB_HDRPOLY}
+	@echo "Stub64 assembled and embedded."
+
+${SRCDIR}infect.o: ${STUB_HDR64} ${STUB_HDR32} ${STUB_HDRPOLY}
 
 all: ${NAME}
 
@@ -100,11 +137,13 @@ test: ${NAME}
 clean:
 	rm -f ${OBJS} \
 	      ${STUB_OBJ64} ${STUB_ELF64} ${STUB_BIN64} \
-	      ${STUB_OBJ32} ${STUB_ELF32} ${STUB_BIN32}
+	      ${STUB_OBJ32} ${STUB_ELF32} ${STUB_BIN32} \
+		  ${STUB_OBJPOLY} ${STUB_ELFPOLY} ${STUB_BINPOLY} \
+		  ${DECRYPT64_O}
 
 fclean: clean
-	rm -f ${NAME} woody ${STUB_HDR64} ${STUB_HDR32} sample32 sample32.c
+	rm -f ${NAME} woody ${STUB_HDR64} ${STUB_HDR32} ${STUB_HDRPOLY} ${DECRYPT64_S} sample32 sample32.c
 
-re: fclean all
+re: fclean test all
 
 .PHONY: all asm asm32 asm64 clean fclean re

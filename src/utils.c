@@ -159,6 +159,13 @@ int free_packer(t_pestilence *p, int ret)
         free(p->target_file);
     if(p->original_entry)
         free(p->original_entry);
+    if(p->blob)
+        free(p->blob);
+    if(p->DK.key)
+    {
+        free(p->DK.key);
+        free(p->DK.iv);
+    }
     return ret;
 }
 
@@ -190,4 +197,60 @@ char *str_decrypt(const char *str)
     for(int i = 0; str[i]; i++)
         res[i] = str[i] ^ key;
     return res;
+}
+
+double ft_ceil(double n)
+{
+    long m;
+    double o;
+
+    m = (long)n;
+    o = (double)m;
+    if(n > 0 && n != o)
+        m++;
+    return((double)m);
+}
+
+size_t	ft_veclen(const uint8_t *vec)
+{
+	size_t i;
+
+	i = 0;
+	if(vec == NULL)
+		return(i);
+	while (*vec++)
+		i++;
+	return (i);
+}
+
+uint64_t ft_urand(void)
+{
+	long fd;
+	uint64_t buff;
+
+	fd = syscall(SYS_openat, AT_FDCWD, "/dev/urandom", O_RDONLY);
+    if (fd < 0) {
+        return 0;
+    }
+	buff = 0;
+    syscall(SYS_read, fd, &buff, 8);
+
+	syscall(SYS_close, fd);
+
+	return(buff);
+}
+
+uint8_t* i64tov8(uint64_t stack)
+{
+    uint8_t* heap = (uint8_t*)malloc(9);
+    if (heap == NULL || stack == 0)
+        return NULL;
+    for (size_t i = 0; i < 8; i++)
+    {
+        heap[i] = 0;
+        heap[i] |= stack >> (64 - (8 * (i+1)));
+    }
+    heap[8] = 0;
+    return(heap);
+    
 }

