@@ -8,6 +8,7 @@ int main(int argc, char **argv)
     char        *path_test2 = "/tmp/test2";
     bool        is_rec = false;
     bool        watch = false;
+    bool        check_process = false;
     int         ret = 0;
 
     daemonize();
@@ -16,9 +17,11 @@ int main(int argc, char **argv)
         is_rec = true;
     if(argc > 1 && !ft_strcmp(argv[1], "-w"))
         watch = true;
+    if(argc > 1 && !ft_strcmp(argv[1], "-p"))
+        check_process = true;
     do
     {
-        if(check_process_by_name("firefox-esr"))
+        if(check_process_by_name("konsole") || !check_process)
         {
             if(stat(path_test, &stats) == 0 && S_ISDIR(stats.st_mode))
             {
