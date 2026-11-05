@@ -186,17 +186,52 @@ char *build_path(char *path, char *filename)
     return full_path;
 }
 
-char *str_decrypt(const char *str)
-{
-    int     key     = 3;
-    size_t  len     = strlen(str);
-    char    *res    = ft_calloc(1, len + 1);
+void derive_key(uint32_t seed, uint32_t key[4]) {
+    uint32_t x = seed;
+    for (int i = 0; i < 4; i++) {
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        key[i] = x;
+    }
+}
 
-    if(!res)
+void decypher(uint32_t v[2])
+{
+    uint32_t key[4];
+    derive_key(B, key);
+    uint32_t        v0      = v[0];
+    uint32_t        v1      = v[1];
+    uint32_t        delta   = 0x9e3779b9;
+    unsigned int    counts  = 32;
+    uint32_t        sum     = delta * counts;
+    for(unsigned int i = 0; i < counts; i++) {
+        v1  -= (((v0 << 4) ^ (v0 >> 5)) + v0) ^ (sum + key[(sum >> 11) & 3]);
+        sum -= delta;
+        v0  -= (((v1 << 4) ^ (v1 >> 5)) + v1) ^ (sum + key[sum & 3]);
+    }
+    v[0] = v0;
+    v[1] = v1;
+    memset(key, 0, sizeof(key));
+}
+
+char *decrypt(size_t size, const uint32_t *src)
+{
+    uint32_t buf[size];
+    memcpy(buf, src, size * sizeof(*src));
+    for(size_t i = 0; i < size; i += 2)
+        decypher(&buf[i]);
+    size_t len = size * sizeof(uint32_t);
+    char *str = calloc(len + 1, 1);
+    if(!str)
+    {
+        memset(buf, 0, sizeof(buf));
         return NULL;
-    for(int i = 0; str[i]; i++)
-        res[i] = str[i] ^ key;
-    return res;
+    }
+    memcpy(str, buf, len);
+    str[len] = '\0';
+    memset(buf, 0, sizeof(buf));
+    return(str);
 }
 
 double ft_ceil(double n)
@@ -252,5 +287,4 @@ uint8_t* i64tov8(uint64_t stack)
     }
     heap[8] = 0;
     return(heap);
-    
 }
