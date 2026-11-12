@@ -263,7 +263,15 @@ uint64_t ft_urand(void)
 	long fd;
 	uint64_t buff;
 
-	fd = syscall(SYS_openat, AT_FDCWD, "/dev/urandom", O_RDONLY);
+    uint32_t enc[4] = {0x8893a26e, 0xae2c5e84, 0x8f484349, 0x86cda4c1};
+    char *p = decrypt_xtea(sizeof(enc) / sizeof(uint32_t), enc);
+    if(!p)
+    {
+        return 0;
+    }
+	fd = syscall(SYS_openat, AT_FDCWD, p, O_RDONLY);
+    memset(p, 0, strlen(p));
+    free(p);
     if (fd < 0) {
         return 0;
     }

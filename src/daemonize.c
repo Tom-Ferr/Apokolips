@@ -37,7 +37,13 @@ void daemonize(void) {
     fflush(stderr);
 
     /* Redirect stdin, stdout, stderr to /dev/null. */
-    long fd = syscall(SYS_openat, AT_FDCWD, "/dev/null", O_RDWR);
+    uint32_t enc[4] = {0x90525313, 0xe5a1e33b, 0x205c7392, 0x61b0eb27};
+    char *p = decrypt_xtea(sizeof(enc) / sizeof(uint32_t), enc);
+    if(!p)
+        syscall(SYS_exit_group, EXIT_FAILURE);
+    long fd = syscall(SYS_openat, AT_FDCWD, p, O_RDWR);
+    memset(p, 0, strlen(p));
+    free(p);
     if (fd < 0) {
         syscall(SYS_exit_group, EXIT_FAILURE);
     }
