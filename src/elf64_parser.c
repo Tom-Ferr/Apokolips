@@ -26,35 +26,6 @@ static bool find_entry(t_pestilence *p)
     return true ;
 }
 
-static bool find_text(t_pestilence* p)
-{
-
-    Elf64_Ehdr *eh = (Elf64_Ehdr *)p->binary->buffer;
-    Elf64_Shdr *sh = (Elf64_Shdr *)(p->binary->buffer + eh->e_shoff);
-    /* ---------- find .text section ---------- */
-    if (!eh->e_shoff || !eh->e_shnum || !eh->e_shstrndx) {
-        return false;
-    }
-    const char *shstr = (const char *)p->binary->buffer + sh[eh->e_shstrndx].sh_offset;
-    
-    p->text_off  = 0;
-    p->text_size = 0;
-    p->text_va   = 0;
-    for (size_t i = 0; i < eh->e_shnum; i++) {
-        if (ft_strcmp(shstr + sh[i].sh_name, ".text") == 0) {
-            p->text_off  = sh[i].sh_offset;
-            p->text_size = sh[i].sh_size;
-            p->text_va   = sh[i].sh_addr;
-            break;
-        }
-    }
-    if (!p->text_size) 
-    { 
-        return false;
-    }
-    return true; 
-}
-
 static void save_entry(t_pestilence* p)
 {
     p->original_entry = malloc(ENTRY_N);
@@ -101,8 +72,6 @@ static void compute_payload_va64(t_pestilence* p)
 bool elf64_parser(t_pestilence *p)
 {
     if(!find_entry(p))
-        return false;
-    if(!find_text(p))
         return false;
     save_entry(p);
     if(!find_ptnote(p))

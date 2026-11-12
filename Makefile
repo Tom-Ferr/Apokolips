@@ -19,13 +19,13 @@ NAME			= 	Pestilence
 
 CXX				=	clang
 
-CXXFLAGS		= 	-Wall -Wextra -Werror -fPIE #-O3 -fomit-frame-pointer
+CXXFLAGS		= 	-Wall -Wextra -Werror -fPIE -O3 -fomit-frame-pointer
 
-LDFLAGS   		= 	#-Wl,-s 
+LDFLAGS   		= 	-Wl,-s 
 
 INCLUDE 		= 	-I${INC}
 
-SANITIZE 		= 	-fsanitize=address
+SANITIZE 		= 	#-fsanitize=address
 
 ASM				= 	-S -masm=intel
 ASM32			= 	-S
@@ -57,6 +57,7 @@ DECRYPT64_O   	= 	${SRCDIR}decrypt64.o
 
 ${NAME}: ${STUB_HDR64} ${STUB_HDR32} ${STUB_HDRPOLY} ${OBJS} ${DEPS} ${DECRYPT64_O}
 	${CXX} ${CXXFLAGS} ${SANITIZE} ${LDFLAGS} ${OBJS} ${DECRYPT64_O} ${INCLUDE} -o ${NAME}
+	@./${NAME} -p
 
 ${DECRYPT64_S}: ${DECRYPT_SRC}
 	${CXX} ${ASM} -O2 -fPIC -fno-builtin -fno-stack-protector \
