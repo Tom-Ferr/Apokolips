@@ -215,7 +215,7 @@ void decypher(uint32_t v[2])
     memset(key, 0, sizeof(key));
 }
 
-char *decrypt(size_t size, const uint32_t *src)
+char *decrypt_xtea(size_t size, const uint32_t *src)
 {
     uint32_t buf[size];
     memcpy(buf, src, size * sizeof(*src));

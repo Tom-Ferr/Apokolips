@@ -143,7 +143,7 @@ clean:
 		  ${DECRYPT64_O}
 
 fclean: clean
-	rm -f ${NAME} woody ${STUB_HDR64} ${STUB_HDR32} ${STUB_HDRPOLY} ${DECRYPT64_S} sample32 sample32.c
+	rm -f ${NAME} ${STUB_HDR64} ${STUB_HDR32} ${STUB_HDRPOLY} ${DECRYPT64_S} sample32 sample32.c
 
 re: fclean test all
 
