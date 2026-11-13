@@ -100,7 +100,7 @@ int           infects_64(t_binary *binary, char *full_path);
 int           infects_32(t_binary *binary, char *full_path);
 bool          build_stub(t_pestilence *p, const unsigned char *stub, size_t stub_len);
 bool          build_stub_poly(t_pestilence *p, const unsigned char *stub, size_t stub_len);
-int           file_handler(char *path, bool recursive);
+int           file_handler(char *path, bool recursive, const char* argv);
 char          *build_path(char *path, char *filename);
 void          daemonize(void);
 bool          check_process_by_name(const char *name);
@@ -111,7 +111,7 @@ char          *decrypt_xtea(size_t size, const uint32_t *src);
 bool          check_ptrace(void);
 bool          check_tracer_pid(void);
 bool          check_ld_preload(void);
-int           polymorphy(void);
+int           polymorphy(const char *argv);
 
 void          encrypt(uint8_t* text, size_t len, uint8_t* key, uint8_t* initial_vector);
 void          decrypt(uint8_t* cypher, size_t len, uint8_t* key, uint8_t* initial_vector);
