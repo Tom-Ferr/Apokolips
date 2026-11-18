@@ -17,6 +17,8 @@
 #define RLE_LEN_MKR         0x66666666
 #define KEY_MKR             0x4B45594B
 #define IV_MKR              0x49564956
+#define SIGN_S               0x73377337
+#define SIGN_E               0x37733773
 
 #define PESTILENCE ((uint32_t[]){0x43e3a1ab, 0x978dcb84, 0xe9f64b91, 0x6d73948f, 0x208e12ef, 0x99ed5f81, 0x59fb9039, 0xc1fe5e45, 0xfe809f4f, 0x22a1bf74, 0xfee64cdd, 0x98a71ad7, 0xe021b8c5, 0xa3a8383f})
 #define B 0x72c28334
