@@ -16,6 +16,17 @@ _start:
     mov rbx, rdx
     cld
 
+    ; --- check ptrace
+    mov rax, 101      ; sys_ptrace
+    mov rdi, 0        ; PTRACE_TRACEME
+    mov rsi, 0        ; pid (0 for self)
+    mov rdx, 0        ; addr
+    mov r10, 0        ; data
+    syscall
+
+    test rax, rax
+    js _exit
+
     ; --- decrypt in place at &blob ---
     lea r13, [rel _start]
     add r13, BLOB_OFF           ; r13 = &blob
@@ -70,6 +81,11 @@ _start:
     mov rdx, rbx
     db 0xE9
     dd OEP_DELTA
+_exit:
+; --- Exit with error code (e.g., 1)
+    mov rax, 60       ; sys_exit
+    mov rdi, 1        ; error status
+    syscall
 
 section .rodata
 key:
